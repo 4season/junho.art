@@ -147,11 +147,10 @@ async function loadGitHubProjects() {
                 tags = [repo.language];
             }
 
-            // 대표 이미지 설정 (매핑 테이블에 등록되어 있다면 사용하고, 없으면 GitHub 공식 og:image 활용)
-            let image = PROJECT_IMAGES[repo.name];
-            if (!image) {
-                image = `https://opengraph.githubassets.com/1/4season/${repo.name}`;
-            }
+            // 대표 이미지: 매핑 테이블 > 동기화 스크립트가 고른 이미지(README 첫 이미지 등) > GitHub og:image
+            const owner = repo.nameWithOwner || `4season/${repo.name}`;
+            const image = PROJECT_IMAGES[repo.name] || repo.image
+                || `https://opengraph.githubassets.com/1/${owner}`;
 
             // 설명 영어 통일 및 매핑 (로컬 매핑 테이블에 영어 설명이 지정되어 있다면 우선 채움)
             const description = PROJECT_DESCRIPTIONS[repo.name] || repo.description;

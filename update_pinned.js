@@ -38,8 +38,19 @@ const query = JSON.stringify({
           nodes {
             ... on Repository {
               name
+              nameWithOwner
               description
               url
+              openGraphImageUrl
+              usesCustomOpenGraphImage
+              defaultBranchRef {
+                name
+              }
+              readme: object(expression: "HEAD:README.md") {
+                ... on Blob {
+                  text
+                }
+              }
               stargazerCount
               forkCount
               primaryLanguage {
@@ -60,6 +71,31 @@ const query = JSON.stringify({
     }
   `
 });
+
+// 대표 이미지 선택: 직접 지정한 소셜 미리보기 > README 첫 이미지 > GitHub 자동 생성 카드
+function findReadmeImage(readmeText) {
+    if (!readmeText) return null;
+    const markdown = readmeText.match(/!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)/);
+    const html = readmeText.match(/<img[^>]*\ssrc=["']([^"']+)["']/i);
+    const candidates = [markdown, html].filter(Boolean).sort((a, b) => a.index - b.index);
+    return candidates.length ? candidates[0][1] : null;
+}
+
+function toAbsoluteImageUrl(src, repo) {
+    if (/^https?:\/\//i.test(src)) return src;
+    const branch = repo.defaultBranchRef ? repo.defaultBranchRef.name : 'main';
+    const cleanPath = src.replace(/^\.?\//, '');
+    return `https://raw.githubusercontent.com/${repo.nameWithOwner}/${branch}/${cleanPath}`;
+}
+
+function chooseImage(repo) {
+    if (repo.usesCustomOpenGraphImage) return repo.openGraphImageUrl;
+    const readmeImage = findReadmeImage(repo.readme && repo.readme.text);
+    if (readmeImage && !/img\.shields\.io|badge/i.test(readmeImage)) {
+        return toAbsoluteImageUrl(readmeImage, repo);
+    }
+    return repo.openGraphImageUrl;
+}
 
 // 3. API 호출 옵션 설정
 const options = {
@@ -114,7 +150,9 @@ const req = https.request(options, (res) => {
 
                 return {
                     name: repo.name,
+                    nameWithOwner: repo.nameWithOwner,
                     description: repo.description,
+                    image: chooseImage(repo),
                     url: repo.url,
                     stars: repo.stargazerCount,
                     forks: repo.forkCount,

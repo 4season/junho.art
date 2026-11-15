@@ -29,6 +29,7 @@ python3 -m http.server 8080
 `pinned-repos.json` is written by the cron job on the server and served as a static file. `script.js` fetches it with a timestamp cache-buster and re-fetches every 5 minutes. Key functions:
 
 - `loadGitHubProjects()` — fetches JSON, falls back to `DEFAULT_PROJECTS` on failure.
+- Card image priority: `PROJECT_IMAGES[name]` > `image` from the JSON > GitHub og:image for `nameWithOwner`. `update_pinned.js` picks `image` as the repo's custom social preview, else the first non-badge image in its README (resolved to a raw URL), else GitHub's generated card. Pinned repos from organizations work because `nameWithOwner` is used instead of a hardcoded owner.
 - `renderProjects(projects)` — builds project cards; applies `PROJECT_IMAGES` and `PROJECT_DESCRIPTIONS` overrides per repo name.
 - `initScrollRevealFallback()` — `IntersectionObserver` fallback for browsers without `view-timeline`.
 - `updateTimelineProgress()` / `cacheTimelineLayout()` — scroll-driven progress indicator on the journey timeline.
