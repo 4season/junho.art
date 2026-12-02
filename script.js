@@ -66,13 +66,13 @@ const PROJECT_IMAGES = {
 
 // Keep the description aligned with what each repository implements.
 const PROJECT_DESCRIPTIONS = isEnglish ? {
-    'Magnolia': 'A notification-processing project with Rust and Go decryption modules, aimed at KakaoTalk integration.',
+    'Magnolia': '(In progress) A notification-processing project with Rust and Go decryption modules, aimed at KakaoTalk integration.',
     'sobdm-project': 'An MLP bus-arrival-time prediction project combining bus, traffic, weather, and cyclic time features.',
     'ConvDDI': 'A project combining CNN pill-image classification with ingredient mapping and rule-based contraindication database lookup.',
     'junho.art': 'A bilingual research portfolio built with HTML, CSS, and JavaScript, with GitHub project synchronization.',
     'TrendXiv': 'An exploratory arXiv metadata project using PCA, trend-level classifiers, and comparisons of random and time-based evaluation.'
 } : {
-    'Magnolia': 'Rust·Go 복호화 모듈을 구현한 알림 데이터 처리 프로젝트입니다. 카카오톡 연동을 목표로 합니다.',
+    'Magnolia': '(진행 중) Rust·Go 복호화 모듈을 구현한 알림 데이터 처리 프로젝트입니다. 카카오톡 연동을 목표로 합니다.',
     'sobdm-project': '버스·교통·날씨 데이터와 주기적 시간 특징을 결합한 MLP 기반 버스 도착 시각 예측 프로젝트입니다.',
     'ConvDDI': 'CNN 약품 이미지 분류, 성분명 매핑, 규칙 기반 병용금기 DB 조회를 연결한 프로젝트입니다.',
     'junho.art': 'HTML·CSS·JavaScript로 만든 국·영문 연구 포트폴리오입니다. GitHub 프로젝트 동기화를 지원합니다.',
