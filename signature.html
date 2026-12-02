@@ -110,7 +110,7 @@
                     <!-- 연구 분야 -->
                     <div class="sig-input-group">
                         <label for="inputResearch">연구/기술 관심사</label>
-                        <input type="text" id="inputResearch" value="계산신경과학 (Computational Neuroscience) & 계산정신의학 (Computational Psychiatry)" placeholder="예: 인공지능, 뇌신경과학">
+                        <input type="text" id="inputResearch" value="계산신경과학 · BCI · 계산정신의학" placeholder="예: 인공지능, 뇌신경과학">
                     </div>
 
                     <!-- 프로필 이미지 URL -->
@@ -118,7 +118,7 @@
                         <label for="inputProfileUrl">프로필 이미지 URL</label>
                         <input type="text" id="inputProfileUrl" value="https://junho.art/img/junho_profile.jpg" placeholder="웹에 업로드된 이미지 주소">
                         <p style="font-size: 0.75rem; color: #a59397; margin-top: 4px; line-height: 1.4;">
-                            <i class="fa-solid fa-circle-info"></i> 이메일 서명 수신자가 정상적으로 이미지를 보려면 웹사이트 도메인 주소가 포함된 절대 주소(예: <code>https://junho.art/img/junho_profile.jpg</code> 또는 <code>https://github.com/4season.png</code>)를 사용하는 것이 좋습니다.
+                            <i class="fa-solid fa-circle-info"></i> 프로필 이미지는 명함에만 쓰입니다(이메일 서명은 이미지 없이 텍스트로만 구성됩니다). 웹에서 열리는 절대 주소(예: <code>https://junho.art/img/junho_profile.jpg</code> 또는 <code>https://github.com/4season.png</code>)를 사용하세요.
                         </p>
                     </div>
                 </div>
@@ -150,63 +150,18 @@
                                 <div class="sig-email-sig-sep">--</div>
                                 <!-- 복사를 위한 소스 영역 -->
                                 <div id="signature-preview-html-source">
-                                    <!-- 이메일 클라이언트 호환성을 극대화한 인라인 스타일 테이블 -->
-                                    <table cellpadding="0" cellspacing="0" border="0" style="font-family: 'Gowun Dodum', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #594a4e; font-size: 14px; line-height: 1.6; max-width: 520px; border-collapse: collapse; text-align: left; border-top: 3px solid #b37f8c;">
+                                    <!-- 가벼운 텍스트형 서명: 이미지·색 테두리 없이 이메일 클라이언트 호환 인라인 스타일만 사용 -->
+                                    <table cellpadding="0" cellspacing="0" border="0" style="font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', Arial, sans-serif; color: #444; font-size: 13px; line-height: 1.55; border-collapse: collapse; text-align: left;">
                                         <tr>
-                                            <td colspan="3" height="12" style="font-size: 0; line-height: 0;">&nbsp;</td>
-                                        </tr>
-                                        <tr>
-                                            <!-- 프로필 이미지 -->
-                                            <td valign="middle" style="padding-right: 18px; width: 84px; vertical-align: middle;">
-                                                <img id="sigPreviewImg" src="https://junho.art/img/junho_profile.jpg" alt="Profile" width="76" height="95" style="border-radius: 8px; border: 2px solid #b37f8c; display: block; object-fit: cover; background-color: #f7f3f5; width: 76px; height: 95px;" />
+                                            <td>
+                                                <div><span id="sigPreviewNameKo" style="font-weight: bold; color: #222;">허준호</span> <span id="sigPreviewNameEn" style="color: #666;">Junho Heo</span></div>
+                                                <div style="font-size: 12px; color: #666;"><span id="sigPreviewDept">백석대학교 컴퓨터공학부</span> · <span id="sigPreviewTitle">예비 연구자</span></div>
+                                                <div id="sigPreviewResearchBox" style="font-size: 12px; color: #666;">관심 분야: <span id="sigPreviewResearch">계산신경과학 · BCI · 계산정신의학</span></div>
+                                                <div style="font-size: 12px; color: #666; margin-top: 4px;">
+                                                    <a id="sigPreviewEmailLink" href="mailto:junho@junho.art" style="color: #555; text-decoration: none;"><span id="sigPreviewEmail">junho@junho.art</span></a> · <a href="tel:01041653479" style="color: #555; text-decoration: none;">010-4165-3479</a><br>
+                                                    <a id="sigPreviewWebLink" href="https://junho.art" target="_blank" rel="noopener noreferrer" style="color: #555; text-decoration: none;"><span id="sigPreviewWeb">junho.art</span></a> · <a id="sigPreviewGithubLink" href="https://github.com/4season" target="_blank" rel="noopener noreferrer" style="color: #555; text-decoration: none;"><span id="sigPreviewGithub">github.com/4season</span></a>
+                                                </div>
                                             </td>
-                                            <!-- 수직 구분선 -->
-                                            <td style="border-left: 2px solid #f2e8ea; padding-right: 18px; width: 1px; vertical-align: stretch;"></td>
-                                            <!-- 정보 영역 -->
-                                            <td valign="middle" style="vertical-align: middle;">
-                                                <div style="margin-bottom: 2px;">
-                                                    <span id="sigPreviewNameKo" style="font-size: 17px; font-weight: bold; color: #b37f8c; letter-spacing: 0.3px;">허준호</span>
-                                                    <span id="sigPreviewNameEn" style="font-size: 11px; font-weight: bold; color: #86b37f; margin-left: 6px;">Junho Heo</span>
-                                                </div>
-                                                <div style="font-size: 11.5px; color: #594a4e; margin-bottom: 7px;">
-                                                    <span id="sigPreviewDept">백석대학교 컴퓨터공학부</span>
-                                                    <span style="color: #d0c4c8; margin: 0 5px;">|</span>
-                                                    <span id="sigPreviewTitle" style="color: #8c7fb3; font-weight: 600;">예비 연구자</span>
-                                                </div>
-                                                <div id="sigPreviewResearchBox" style="font-size: 10.5px; color: #776a6e; line-height: 1.4; margin-bottom: 8px; border-bottom: 1px dashed #f2e8ea; padding-bottom: 6px;">
-                                                    관심 분야: <span id="sigPreviewResearch">계산신경과학 · 학습과 의사결정</span>
-                                                </div>
-                                                <!-- 연락처 목록 -->
-                                                <table cellpadding="0" cellspacing="0" border="0" style="font-size: 11px; color: #776a6e; line-height: 1.55;">
-                                                    <tr>
-                                                        <td style="padding-bottom: 2px;">
-                                                            <strong style="color: #b37f8c; width: 46px; display: inline-block;">Tel</strong>
-                                                            <a href="tel:01041653479" style="color: #594a4e; text-decoration: none;">010-4165-3479</a>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="padding-bottom: 2px;">
-                                                            <strong style="color: #b37f8c; width: 46px; display: inline-block;">Email</strong>
-                                                            <a id="sigPreviewEmailLink" href="mailto:junho@junho.art" style="color: #594a4e; text-decoration: none;"><span id="sigPreviewEmail">junho@junho.art</span></a>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="padding-bottom: 2px;">
-                                                            <strong style="color: #b37f8c; width: 46px; display: inline-block;">GitHub</strong>
-                                                            <a id="sigPreviewGithubLink" href="https://github.com/4season" target="_blank" rel="noopener noreferrer" style="color: #594a4e; text-decoration: none;"><span id="sigPreviewGithub">github.com/4season</span></a>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>
-                                                            <strong style="color: #b37f8c; width: 46px; display: inline-block;">Web</strong>
-                                                            <a id="sigPreviewWebLink" href="https://junho.art" target="_blank" rel="noopener noreferrer" style="color: #86b37f; text-decoration: none; font-weight: 700;"><span id="sigPreviewWeb">junho.art</span></a>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="3" height="8" style="font-size: 0; line-height: 0;">&nbsp;</td>
                                         </tr>
                                     </table>
                                 </div>
@@ -443,7 +398,7 @@
             }
 
             // 서명 프로필 이미지 업데이트 (절대경로 자동 처리 또는 대체)
-            sigPreviewImg.src = profileUrl || 'https://junho.art/img/junho_profile.jpg';
+            if (sigPreviewImg) sigPreviewImg.src = profileUrl || 'https://junho.art/img/junho_profile.jpg';
 
             // 2. 실물 명함 앞면 업데이트
             cardFrontNameKo.textContent = nameKo;
