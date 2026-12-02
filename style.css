@@ -182,6 +182,7 @@ header {
     z-index: 200;
 }
 .nav-drawer.active { right: 0; }
+.nav-drawer { overflow-y: auto; }
 .nav-drawer a {
     font-size: 1.3rem;
     font-weight: 700;
@@ -201,6 +202,7 @@ header {
 
 /* 메인 콘텐츠 섹션 */
 .section {
+    scroll-margin-top: 6rem;
     padding: 6rem 5%;
     max-width: 1100px;
     margin: 0 auto;
@@ -1376,3 +1378,157 @@ footer .sep { margin: 0 10px; opacity: 0.5; }
 
 
 
+
+/* Respect reduced-motion preferences for CSS and JavaScript fallback animations. */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .no-view-timeline .reveal-on-scroll { opacity: 1; transform: none; }
+}
+
+/* Portfolio reading refinements, 2026-10-17.
+   Preserve the source marble image; fade its decoration behind the text.
+   Scoped to the portfolio so the signature generator keeps its existing layout. */
+:root {
+    --portfolio-heading-ink: #815763;
+    --portfolio-accent-ink: #4d7047;
+    --portfolio-secondary-ink: #706167;
+    --portfolio-paper: rgba(255, 255, 255, 0.90);
+    --portfolio-marble-opacity: 0.30;
+    --portfolio-marble-mask: linear-gradient(to bottom,
+        black 0, rgba(0, 0, 0, 0.55) 4rem,
+        rgba(0, 0, 0, 0.12) 9rem,
+        rgba(0, 0, 0, 0.12) calc(100% - 4rem),
+        rgba(0, 0, 0, 0.50) 100%);
+}
+.portfolio-page .section {
+    max-width: 1160px;
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+}
+.portfolio-page .section h2,
+.portfolio-page .hero-section h1,
+.portfolio-page .timeline-content h3,
+.portfolio-page .skills-card h3,
+.portfolio-page .project-card h3,
+.portfolio-page .hero-quote p strong {
+    color: var(--portfolio-heading-ink);
+}
+.portfolio-page .section-desc {
+    color: var(--portfolio-secondary-ink);
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+    word-break: keep-all;
+}
+.portfolio-page .hero-section {
+    min-height: auto;
+    padding-top: 5rem;
+    padding-bottom: 4rem;
+}
+.portfolio-page .hero-profile { margin-bottom: 1.25rem; }
+.portfolio-page .hero-section h1 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); }
+.portfolio-page .hero-lead { font-size: 1.15rem; }
+.portfolio-page .hero-motto {
+    font-size: 1.05rem;
+    color: var(--portfolio-accent-ink);
+}
+.portfolio-page .hero-quote { padding: 2rem; }
+.portfolio-page .timeline { margin: 2rem auto; max-width: 940px; }
+.portfolio-page .timeline-item { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+.portfolio-page .timeline-content { padding: 1.5rem; }
+.portfolio-page .timeline-date {
+    color: var(--portfolio-accent-ink);
+    letter-spacing: 0.06em;
+}
+.portfolio-page .timeline-content h3,
+.portfolio-page .timeline-content p {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+.portfolio-page .skills-grid { gap: 1.25rem; margin-top: 1.5rem; }
+.portfolio-page .skills-card {
+    padding: 1.6rem;
+    border: 1px solid var(--border-color);
+}
+.portfolio-page #skills .glass-card {
+    background: var(--portfolio-paper);
+}
+.portfolio-page .skills-card:not(.future-focus-card)::before,
+.portfolio-page .future-focus-card::after {
+    opacity: var(--portfolio-marble-opacity);
+    -webkit-mask-image: var(--portfolio-marble-mask);
+    mask-image: var(--portfolio-marble-mask);
+    pointer-events: none;
+}
+.portfolio-page .future-focus-card::before { display: none; }
+.portfolio-page .card-icon {
+    font-size: 1.65rem;
+    margin-bottom: 0.75rem;
+    color: var(--portfolio-accent-ink);
+}
+.portfolio-page .skills-card h3 { font-size: 1.22rem; line-height: 1.5; }
+.portfolio-page .card-sub {
+    color: var(--portfolio-secondary-ink);
+    margin-bottom: 1.2rem;
+    line-height: 1.7;
+    word-break: keep-all;
+}
+.portfolio-page .skills-list li {
+    font-size: 1rem;
+    line-height: 1.8;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+.portfolio-page .skills-list li:last-child { margin-bottom: 0; }
+.portfolio-page .skills-list li i {
+    flex: 0 0 0.85rem;
+    font-size: 0.68rem;
+    color: var(--portfolio-accent-ink);
+    animation: none;
+}
+.portfolio-page .project-grid { gap: 1.75rem; }
+.portfolio-page .project-card { padding: 1.6rem; }
+.portfolio-page .project-card img { height: 180px; margin-bottom: 1.3rem; }
+.portfolio-page .project-card p { word-break: keep-all; overflow-wrap: anywhere; }
+.portfolio-page .project-card .project-link,
+.portfolio-page .project-card .tags span,
+.portfolio-page .github-footer-note a,
+.portfolio-page .lang-active { color: var(--portfolio-accent-ink); }
+/* Keep reading content fully visible while scrolling through the CV. */
+.portfolio-page .reveal-on-scroll {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+@media (max-width: 768px) {
+    .portfolio-page .section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
+    .portfolio-page .section h2 { font-size: 1.65rem; gap: 0.5rem; }
+    .portfolio-page .hero-section { padding-top: 3rem; }
+    .portfolio-page .hero-quote { padding: 1.4rem; }
+    .portfolio-page .hero-lead { font-size: 1.05rem; }
+    .portfolio-page .timeline-content { padding: 1.15rem; }
+    .portfolio-page .skills-grid { gap: 1.25rem; }
+    .portfolio-page .skills-card { padding: 1.5rem; }
+}
+@media (max-width: 480px) {
+    .portfolio-page .project-card { padding: 1.25rem; }
+    .portfolio-page .project-card img { height: 155px; }
+    .portfolio-page .timeline-item.left,
+    .portfolio-page .timeline-item.right { padding-left: 3.5rem !important; }
+    .portfolio-page .timeline-line-bg,
+    .portfolio-page .timeline-line-progress { left: 21px; }
+    .portfolio-page .timeline-dot {
+        width: 36px;
+        height: 36px;
+        left: 3px !important;
+        font-size: 0.9rem;
+    }
+    .portfolio-page .timeline-now-node { padding-left: 3.5rem; }
+}

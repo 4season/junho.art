@@ -3,17 +3,48 @@ const menuBtn = document.getElementById('menuBtn');
 const closeBtn = document.getElementById('closeBtn');
 const navDrawer = document.getElementById('navDrawer');
 
+// Native language links remain usable without JavaScript or browser storage.
+document.querySelectorAll('[data-language-link]').forEach(link => {
+    const syncLanguageTarget = () => {
+        const target = new URL(link.href);
+        target.search = window.location.search;
+        target.hash = window.location.hash;
+        link.href = target.href;
+    };
+    syncLanguageTarget();
+    link.addEventListener('click', syncLanguageTarget);
+});
+
 if (menuBtn && closeBtn && navDrawer) {
-    menuBtn.addEventListener('click', () => {
-        navDrawer.classList.add('active');
-    });
-    closeBtn.addEventListener('click', () => {
-        navDrawer.classList.remove('active');
-    });
+    const setMenuOpen = (open, restoreFocus = false) => {
+        if (!open && navDrawer.contains(document.activeElement)) menuBtn.focus();
+        navDrawer.inert = !open;
+        navDrawer.classList.toggle('active', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        if (open) closeBtn.focus();
+        else if (restoreFocus) menuBtn.focus();
+    };
+    menuBtn.addEventListener('click', () => setMenuOpen(true));
+    closeBtn.addEventListener('click', () => setMenuOpen(false, true));
     navDrawer.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => {
-            navDrawer.classList.remove('active');
-        });
+        link.addEventListener('click', () => setMenuOpen(false));
+    });
+    navDrawer.addEventListener('keydown', event => {
+        if (event.key === 'Escape') setMenuOpen(false, true);
+        if (event.key !== 'Tab') return;
+        const controls = navDrawer.querySelectorAll('button, a[href]');
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
+    window.matchMedia('(min-width: 769px)').addEventListener('change', event => {
+        if (event.matches) setMenuOpen(false);
     });
 }
 
@@ -33,13 +64,19 @@ const PROJECT_IMAGES = {
     'TrendXiv': './img/trendxiv_preview.png'                                                  // 트렌드 예측 프로젝트 이미지
 };
 
-// 가독성을 위한 프로젝트별 영문 설명 매핑 테이블 (GitHub 설명보다 우선 반영됨)
-const PROJECT_DESCRIPTIONS = {
-    'Magnolia': 'An API server that processes notification data, and an APK that broadcasts to KakaoTalk.',
-    'sobdm-project': 'A Multilayer Perceptron (MLP) model to predict arrival delays for Seongnam-si City Bus Route 109.',
-    'ConvDDI': 'A Convolutional Neural Network (CNN) model for detecting drug-to-drug interactions.',
-    'junho.art': 'A personal responsive portfolio website built with HTML, CSS, and JavaScript to showcase developer logs.',
-    'TrendXiv': 'A machine learning system that predicts academic research trends on arXiv using Principal Component Analysis (PCA) and classifier models.'
+// Keep the description aligned with what each repository implements.
+const PROJECT_DESCRIPTIONS = isEnglish ? {
+    'Magnolia': 'A notification-processing project with Rust and Go decryption modules, aimed at KakaoTalk integration.',
+    'sobdm-project': 'An MLP bus-arrival-time prediction project combining bus, traffic, weather, and cyclic time features.',
+    'ConvDDI': 'A project combining CNN pill-image classification with ingredient mapping and rule-based contraindication database lookup.',
+    'junho.art': 'A bilingual research portfolio built with HTML, CSS, and JavaScript, with GitHub project synchronization.',
+    'TrendXiv': 'An exploratory arXiv metadata project using PCA, trend-level classifiers, and comparisons of random and time-based evaluation.'
+} : {
+    'Magnolia': 'Rust·Go 복호화 모듈을 구현한 알림 데이터 처리 프로젝트입니다. 카카오톡 연동을 목표로 합니다.',
+    'sobdm-project': '버스·교통·날씨 데이터와 주기적 시간 특징을 결합한 MLP 기반 버스 도착 시각 예측 프로젝트입니다.',
+    'ConvDDI': 'CNN 약품 이미지 분류, 성분명 매핑, 규칙 기반 병용금기 DB 조회를 연결한 프로젝트입니다.',
+    'junho.art': 'HTML·CSS·JavaScript로 만든 국·영문 연구 포트폴리오입니다. GitHub 프로젝트 동기화를 지원합니다.',
+    'TrendXiv': 'arXiv 메타데이터에 PCA와 트렌드 수준 분류 모델을 적용하고 무작위 분할과 시간 기반 평가를 비교한 탐색 프로젝트입니다.'
 };
 
 // 기본 프로젝트 목록 (JSON 생성 전 또는 연동 실패 시 Fallback으로 표시할 고정 정보)
@@ -86,41 +123,43 @@ function renderProjects(projects) {
     const projectGrid = document.getElementById('projectGrid');
     if (!projectGrid) return;
 
-    let htmlContent = '';
-    
+    const fragment = document.createDocumentFragment();
     projects.forEach(project => {
-        // 태그 HTML 빌드
-        const tagsHTML = project.tags
-            .map(tag => `<span>${tag}</span>`)
-            .join('\n                        ');
-
-        // Magnolia 및 포트폴리오 웹사이트 프로젝트에 라이브 상태(미완성/진행중) 표시 배지 추가
-        const isLive = project.name === 'Magnolia' || project.name === 'Portfolio Website' || project.name === 'junho.art';
-        const liveBadgeHTML = isLive 
-            ? `<span class="live-indicator-badge"><span class="live-dot"></span>In Progress</span>` 
-            : '';
-
-        // 카드 컴포넌트 마크업 생성 (기존 디자인 및 클래스 구조 그대로 유지)
-        const altText = isEnglish ? `${project.name} Project Image` : `${project.name} 프로젝트 이미지`;
-        const fallbackDesc = isEnglish ? 'No detailed description provided on GitHub.' : 'GitHub 프로젝트 상세 설명이 제공되지 않았습니다.';
-        const viewLinkText = isEnglish ? 'View Details' : '자세히 보기';
-
-        htmlContent += `
-                <div class="project-card glass-card">
-                    <img src="${project.image}" alt="${altText}">
-                    <div class="project-card-header">
-                        <h3>${project.name}</h3>
-                        ${liveBadgeHTML}
-                    </div>
-                    <p>${project.description || fallbackDesc}</p>
-                    <div class="tags">
-                        ${tagsHTML}
-                    </div>
-                    <a href="${project.url}" class="project-link" target="_blank">${viewLinkText} &rarr;</a>
-                </div>`;
+        const card = document.createElement('div');
+        card.className = 'project-card glass-card';
+        const image = document.createElement('img');
+        image.src = project.image;
+        image.alt = isEnglish ? `${project.name} project image` : `${project.name} 프로젝트 이미지`;
+        image.loading = 'lazy';
+        image.addEventListener('error', () => {
+            // A failed remote image must not leave a broken-image icon in the card.
+            image.hidden = true;
+        }, { once: true });
+        const header = document.createElement('div');
+        header.className = 'project-card-header';
+        const title = document.createElement('h3');
+        title.textContent = project.name;
+        header.append(title);
+        const description = document.createElement('p');
+        description.textContent = project.description || (isEnglish
+            ? 'No detailed description provided on GitHub.' : 'GitHub 프로젝트 상세 설명이 제공되지 않았습니다.');
+        const tags = document.createElement('div');
+        tags.className = 'tags';
+        project.tags.forEach(tag => {
+            const label = document.createElement('span');
+            label.textContent = tag;
+            tags.append(label);
+        });
+        const link = document.createElement('a');
+        link.href = project.url;
+        link.className = 'project-link';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = isEnglish ? 'View Details →' : '자세히 보기 →';
+        card.append(image, header, description, tags, link);
+        fragment.append(card);
     });
-
-    projectGrid.innerHTML = htmlContent;
+    projectGrid.replaceChildren(fragment);
 }
 
 async function loadGitHubProjects() {
@@ -133,7 +172,15 @@ async function loadGitHubProjects() {
             throw new Error(`정적 JSON 파일 읽기 실패 (상태 코드: ${response.status})`);
         }
         
-        const pinnedRepos = await response.json();
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('Invalid project data');
+        const pinnedRepos = data.filter(repo => {
+            if (!repo || typeof repo.name !== 'string' || typeof repo.url !== 'string') return false;
+            try {
+                const url = new URL(repo.url);
+                return url.protocol === 'https:' && url.hostname === 'github.com';
+            } catch (_) { return false; }
+        });
         
         if (!Array.isArray(pinnedRepos) || pinnedRepos.length === 0) {
             throw new Error("가져온 핀 저장소 데이터가 비어있거나 올바르지 않습니다.");
@@ -142,19 +189,19 @@ async function loadGitHubProjects() {
         // 로컬 JSON 데이터를 포트폴리오 모델 구조로 매핑
         const projects = pinnedRepos.map(repo => {
             // 태그 설정 (토픽이 있으면 사용하고, 없으면 language를 기본 태그로 사용)
-            let tags = repo.topics ? repo.topics.filter(t => t !== 'portfolio') : [];
-            if (tags.length === 0 && repo.language) {
+            let tags = Array.isArray(repo.topics) ? repo.topics.filter(t => typeof t === 'string' && t !== 'portfolio') : [];
+            if (tags.length === 0 && typeof repo.language === 'string') {
                 tags = [repo.language];
             }
 
             // 대표 이미지 설정 (매핑 테이블에 등록되어 있다면 사용하고, 없으면 GitHub 공식 og:image 활용)
-            let image = PROJECT_IMAGES[repo.name];
+            let image = Object.hasOwn(PROJECT_IMAGES, repo.name) ? PROJECT_IMAGES[repo.name] : null;
             if (!image) {
-                image = `https://opengraph.githubassets.com/1/4season/${repo.name}`;
+                image = `https://opengraph.githubassets.com/1/4season/${encodeURIComponent(repo.name)}`;
             }
 
             // 설명 영어 통일 및 매핑 (로컬 매핑 테이블에 영어 설명이 지정되어 있다면 우선 채움)
-            const description = PROJECT_DESCRIPTIONS[repo.name] || repo.description;
+            const description = (Object.hasOwn(PROJECT_DESCRIPTIONS, repo.name) ? PROJECT_DESCRIPTIONS[repo.name] : null) || (typeof repo.description === 'string' ? repo.description : '');
 
             // 영어 명칭 특별 맵핑 (junho.art인 경우 화면에 Portfolio Website로 표시)
             const displayName = repo.name === 'junho.art' ? 'Portfolio Website' : repo.name;
@@ -200,6 +247,7 @@ if (document.readyState === 'loading') {
 // === CSS view-timeline 미지원 브라우저용 스크롤 리빌 폴백 ===
 function initScrollRevealFallback() {
     // 브라우저가 view-timeline을 지원하는지 체크
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const supportsViewTimeline = CSS.supports && CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
     
     if (!supportsViewTimeline) {
@@ -249,9 +297,9 @@ function updateTimelineNowNode() {
     if (isEnglish) {
         const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         const engMonth = monthNames[today.getMonth()];
-        nowBadge.innerHTML = `<i class="fa-solid fa-location-crosshairs fa-spin"></i> Current Journey (${engMonth} ${year})`;
+        nowBadge.innerHTML = `<i class="fa-solid fa-location-crosshairs fa-spin" aria-hidden="true"></i> Current Journey (${engMonth} ${year})`;
     } else {
-        nowBadge.innerHTML = `<i class="fa-solid fa-location-crosshairs fa-spin"></i> 현재 여정 (${year}년 ${month}월)`;
+        nowBadge.innerHTML = `<i class="fa-solid fa-location-crosshairs fa-spin" aria-hidden="true"></i> 현재 여정 (${year}년 ${month}월)`;
     }
 }
 

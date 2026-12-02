@@ -3,41 +3,20 @@
 
 <head>
     <meta charset="UTF-8">
-    <!-- 브라우저 언어 자동 감지 및 리다이렉션 스크립트 (세션스토리지를 통해 최초 1회만 판별하여 무한 루프 방지) -->
+    <!-- Respect the language explicitly requested in the URL, including shared links. -->
     <script>
-        (function() {
-            if (sessionStorage.getItem('lang-redirect-checked')) {
-                // 이미 세션 내에서 체크를 완료한 경우, 현재 수동 접속 페이지를 존중하여 설정을 동기화하고 리다이렉트 생략
-                localStorage.setItem('user-language', 'ko');
-                return;
-            }
-            
-            const savedLang = localStorage.getItem('user-language');
-            const browserLang = navigator.language;
-            
-            // 세션 체크 완료 플래그 설정
-            sessionStorage.setItem('lang-redirect-checked', 'true');
-            
-            if (savedLang === 'en') {
-                window.location.replace('index_en.html' + window.location.hash);
-            } else if (savedLang === 'ko') {
-                // 한국어 페이지 유지
-            } else if (browserLang && !browserLang.toLowerCase().startsWith('ko')) {
-                localStorage.setItem('user-language', 'en');
-                window.location.replace('index_en.html' + window.location.hash);
-            } else {
-                localStorage.setItem('user-language', 'ko');
-            }
-        })();
+        try {
+            localStorage.setItem('user-language', document.documentElement.lang);
+        } catch (_) { /* The page also works when browser storage is unavailable. */ }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Junho Heo | Undergraduate Researcher</title>
-    <meta name="description" content="허준호 | 컴퓨터공학 전공 학부연구생. 계산신경과학(Computational Neuroscience)과 계산정신의학(Computational Psychiatry)을 통해 뇌와 마음의 계산적 원리를 탐구합니다.">
+    <meta name="description" content="허준호 | 컴퓨터공학 전공 학부연구생. 신경 데이터 분석의 기초를 배우며 계산신경과학, 뇌 네트워크 모델링, 학습과 의사결정에 관심을 두고 있습니다.">
 
     <!-- Open Graph (카카오톡, 페이스북, 디스코드 등 링크 미리보기) -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="junho.art — Undergraduate Researcher">
-    <meta property="og:description" content="계산신경과학 & 계산정신의학을 연구하는 학부연구생 허준호의 포트폴리오">
+    <meta property="og:description" content="학부연구생 허준호의 연구 학습 과정, 관심 분야 및 개발 프로젝트">
     <meta property="og:image" content="https://junho.art/img/og_preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -48,18 +27,30 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="junho.art — Undergraduate Researcher">
-    <meta name="twitter:description" content="계산신경과학 & 계산정신의학을 연구하는 학부연구생 허준호의 포트폴리오">
+    <meta name="twitter:description" content="학부연구생 허준호의 연구 학습 과정, 관심 분야 및 개발 프로젝트">
     <meta name="twitter:image" content="https://junho.art/img/og_preview.png">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261017-design-2">
 
     <!-- 아이콘 라이브러리 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- 'Gowun Dodum' 폰트 불러오기 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+    <!-- Korean-only, self-hosted fonts; original SIL Open Font License subsets. -->
+    <link rel="stylesheet" href="fonts/pretendard/fonts.css?v=20261017-ko1">
+    <link rel="stylesheet" href="fonts/gowun-batang/fonts.css?v=20261017-ko1">
+    <style>
+        html[lang="ko"] body {
+            font-family: 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+        }
+        html[lang="ko"] main h1,
+        html[lang="ko"] main h2,
+        html[lang="ko"] main h3 {
+            font-family: 'Gowun Batang', 'Batang', serif;
+            font-weight: 700;
+            word-break: keep-all;
+            overflow-wrap: anywhere;
+        }
+    </style>
 
     <!-- 파비콘 설정 코드 -->
     <link rel="apple-touch-icon" sizes="180x180" href="./favicon/apple-touch-icon.png">
@@ -71,7 +62,7 @@
     <link rel="alternate" hreflang="en" href="https://junho.art/index_en.html">
 </head>
 
-<body>
+<body class="portfolio-page">
 
     <!-- 뇌 신경망 및 생각의 흐름을 상징하는 배경 애니메이션 블롭 -->
     <div class="bg-blob-container">
@@ -81,8 +72,8 @@
     </div>
 
     <!-- 모바일/태블릿용 네비게이션 드로어 -->
-    <div class="nav-drawer" id="navDrawer">
-        <button class="close-btn" id="closeBtn" aria-label="Close navigation menu">&times;</button>
+    <div class="nav-drawer" id="navDrawer" role="dialog" aria-modal="true" aria-label="모바일 내비게이션" inert>
+        <button class="close-btn" id="closeBtn" aria-label="내비게이션 닫기">&times;</button>
         <a href="#about">소개</a>
         <a href="#journey">여정</a>
         <a href="#skills">역량 및 계획</a>
@@ -91,7 +82,7 @@
         <div class="mobile-lang-toggle">
             <span class="lang-active">KO</span>
             <span class="lang-sep">|</span>
-            <a href="index_en.html" onclick="event.preventDefault(); localStorage.setItem('user-language', 'en'); window.location.href='index_en.html' + window.location.hash;" class="lang-inactive">EN</a>
+            <a href="index_en.html" class="lang-inactive" data-language-link>EN</a>
         </div>
     </div>
 
@@ -108,10 +99,10 @@
                 <span class="lang-toggle-container">
                     <span class="lang-active">KO</span>
                     <span class="lang-sep">|</span>
-                    <a href="index_en.html" onclick="event.preventDefault(); localStorage.setItem('user-language', 'en'); window.location.href='index_en.html' + window.location.hash;" class="lang-inactive">EN</a>
+                    <a href="index_en.html" class="lang-inactive" data-language-link>EN</a>
                 </span>
             </nav>
-            <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">
+            <button class="menu-btn" id="menuBtn" aria-controls="navDrawer" aria-expanded="false" aria-label="내비게이션 열기">
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
         </div>
@@ -129,15 +120,14 @@
                     <div class="profile-badge"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Undergraduate Researcher</div>
                 </div>
                 <h1>안녕하세요, 예비 연구자 허준호입니다.</h1>
-                <p class="hero-lead">백석대학교에서 컴퓨터공학을 전공하며, 계산신경과학과 계산정신의학의 관점에서 인간의 학습과 의사결정을 공부하고 있는 <strong>학부연구생</strong>입니다.</p>
+                <p class="hero-lead">백석대학교에서 컴퓨터공학을 전공하는 <strong>학부연구생</strong>입니다. 신경신호 분석과 뇌–컴퓨터 인터페이스(BCI)의 기초를 배우며, 계산신경과학과 뇌 네트워크 동역학, 인간의 인지·각성 상태에 관심을 두고 있습니다.</p>
                 <p class="hero-motto">Finding structure in complex problems is an art.</p>
 
                 <div class="hero-quote glass-card">
                     <i class="fa-solid fa-quote-left quote-icon" aria-hidden="true"></i>
                     <p>ADHD와 기면병은 학습과 일상에서 어려움이 되기도 했지만, 동시에 인간의 <strong>주의·각성·학습</strong> 차이에 관심을 갖게 한 중요한 계기가 되었습니다.</p>
                     <p>같은 사람도 주의와 각성 상태에 따라 <strong>정보를 처리하고 판단하는 방식</strong>이 달라질 수 있다는 점에서 출발해, 사람 간 <strong>인지와 행동의 차이</strong>에도 관심을 갖게 되었습니다.</p>
-                    <p>현재는 컴퓨터공학을 기반으로 데이터 전처리, 기계학습 모델 구현, 행동 및 신경 데이터 분석의 기초를 쌓고 있습니다. 장기적으로는 계산 모델과 행동·신경 데이터를 
-                        활용하여 인간의 학습과 의사결정, 그리고 인지적 개인차를 설명하는 연구를 하고자 합니다.</p>
+                    <p>현재는 신경과학 논문을 읽고 토론하며 신호처리와 신경 데이터 전처리의 기초를 공부하고 있습니다. 기존 데이터 분석·기계학습 프로젝트 경험을 바탕으로, 장기적으로는 계산 모델과 행동·신경 데이터를 연결해 학습과 의사결정, 개인 내 상태 변화와 개인차를 연구하고 싶습니다. 개인적 경험은 연구 질문의 출발점으로 삼되, 과학적 근거와 구분하고자 합니다.</p>
                 </div>
             </div>
         </section>
@@ -159,8 +149,8 @@
                             <span class="timeline-date">Education | 2021 Spring ~</span>
                             <span class="timeline-tag edu-tag">학력 & 장학</span>
                         </div>
-                        <h3>백석대학교 컴퓨터학부 입학 및 국가장학금 수혜</h3>
-                        <p>컴퓨터공학의 기초 과목을 이수하며 프로그래밍과 시스템 설계의 기본기를 쌓기 시작했습니다. 입학 첫 학기에는 <strong>국가장학금 II유형(2021년 1학기)</strong>을 수혜하며 학업의 출발점을 안정적으로 마련했습니다.</p>
+                        <h3>백석대학교 컴퓨터공학부 입학 및 국가장학금 수혜</h3>
+                        <p>컴퓨터공학의 기초 과목을 이수하며 프로그래밍과 시스템 설계의 기본기를 쌓기 시작했습니다. 입학 첫 학기에는 <strong>국가Ⅱ유형 장학금(입학금 감축 대응, 2021년 1학기)</strong>을 수혜하며 학업의 출발점을 안정적으로 마련했습니다.</p>
                     </div>
                 </div>
 
@@ -185,8 +175,8 @@
                             <span class="timeline-date">Honor | 24 Spring, 25 Fall & 26 Spring</span>
                             <span class="timeline-tag honor-tag">장학</span>
                         </div>
-                        <h3>교수추천 장학금 3회 수혜</h3>
-                        <p>학업 성취와 연구 활동의 성실성을 인정받아 지도교수님의 추천으로 <strong>교수추천장학금(2024년 1학기, 2025년 2학기, 2026년 1학기)</strong>을 총 3회 수혜받았습니다.
+                        <h3>교수추천장학금 수혜 (3개 학기)</h3>
+                        <p><strong>교수추천장학금</strong>을 2024년 1학기, 2025년 2학기, 2026년 1학기의 3개 학기에 걸쳐 수혜받았습니다.
                             예비 연구자로서 연구 방향을 구체화하고 꾸준히 성장해 가는 계기가 되었습니다.</p>
                     </div>
                 </div>
@@ -214,8 +204,7 @@
                             <span class="timeline-tag proj-tag">프로젝트</span>
                         </div>
                         <h3>프로젝트 기반 개발 및 AI 데이터 모델링</h3>
-                        <p>DIP SW융합인재 양성 프로그램 이후, 인공지능 모델 구현과 데이터 분석에 초점을 맞추어 챗봇 <strong>Magnolia</strong>, 성남시
-                            109번 버스 지연 예측 MLP 모델, CNN 기반 약물 상호작용 예측 모델을 개발했습니다.</p>
+                        <p>알림 데이터 처리 프로젝트 <strong>Magnolia</strong>, 성남시 109번 버스 도착 시각을 예측하는 MLP 프로젝트, CNN 약품 이미지 분류와 병용금기 DB 조회를 연결한 <strong>ConvDDI</strong>를 구현했습니다. <strong>TrendXiv</strong>에서는 arXiv 논문 메타데이터의 특징을 분석하고 분류 모델과 시간 기반 평가를 실험했습니다.</p>
                     </div>
                 </div>
 
@@ -228,8 +217,7 @@
                             <span class="timeline-tag proj-tag">학부연구생</span>
                         </div>
                         <h3>Brain-AI Interface (BAI) lab 학부연구생</h3>
-                        <p>Brain-AI Interface (BAI) lab에 학부연구생으로 참여하여, 초기 연구 환경을 구축하고 뉴럴 데이터 파이프라인의 전처리 과정과 분석 흐름을 익히고 있습니다. 실무 연구
-                            현장을 경험하며 <strong>계산신경과학</strong>과 <strong>계산정신의학(Computational Psychiatry)</strong> 분야로 이어지는 연구 기초를 다져가고 있습니다.</p>
+                        <p>Brain-AI Interface (BAI) Lab에서 계산신경과학과 신경 데이터 분석 관련 논문을 읽고 저널 토론에 참여하고 있습니다. 신경신호 분석과 BCI, 신경 데이터 전처리의 기본 흐름을 배우며, 초기 연구 질문 구체화와 분석 환경 준비에 참여하고 있습니다.</p>
                     </div>
                 </div>
 
@@ -249,7 +237,7 @@
                             <span class="timeline-tag edu-tag">졸업 예정</span>
                         </div>
                         <h3>백석대학교 컴퓨터공학 전공 졸업 예정</h3>
-                        <p>컴퓨터학 학사 과정을 마무리하며, 데이터 처리와 기계학습 모델 구현 역량을 더욱 다질 예정입니다.</p>
+                        <p>학사 과정을 마무리하며, 데이터 처리와 기계학습 모델 구현 역량을 더욱 다질 예정입니다.</p>
                     </div>
                 </div>
 
@@ -261,8 +249,8 @@
                             <span class="timeline-date">Future Roadmap | 대학원 진학</span>
                             <span class="timeline-tag future-tag">연구 계획</span>
                         </div>
-                        <h3>뇌신경 데이터와 인지과학의 계산적 모델링 연구</h3>
-                        <p>대학원에서 강화학습, 확률적 모델링, 계산신경과학을 체계적으로 연구하여, 행동 데이터와 뇌신경 데이터(EEG/fMRI)를 기반으로 인지적·정신의학적 개인차를 정량화하고 개인별 진단 및 개입을 돕는 계산 모델을 개발하고자 합니다.</p>
+                        <h3>계산신경과학과 뇌 네트워크 모델링 학습</h3>
+                        <p>대학원에서 계산신경과학, 확률적 모델링, 강화학습의 기초를 체계적으로 배우고 싶습니다. 뇌 네트워크의 상호작용이 학습과 일반화에 어떻게 연결되는지, 주의·각성 상태에 따라 인지와 행동이 어떻게 달라지는지 연구하고자 합니다. 장기적으로는 신경 상태 추정과 적응형 신경조절, 중추신경계 약물에 대한 신경반응 모델링으로 관심을 확장하고 싶습니다. 계산정신의학은 이러한 질문을 연결해 보고 싶은 분야입니다.</p>
                     </div>
                 </div>
             </div>
@@ -271,19 +259,20 @@
         <!-- 핵심 역량 섹션 (Skills) -->
         <section id="skills" class="section reveal-on-scroll">
             <h2><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Learning & Skills</h2>
-            <p class="section-desc">계산신경과학과 계산정신의학 연구로 확장하기 위해 쌓아온 기반과 현재 집중하고 있는 연구 관심사입니다.</p>
+            <p class="section-desc">프로젝트에서 구현해 본 기술, 앞으로 탐구할 질문, 현재 학습 중인 기초를 구분해 소개합니다.</p>
 
             <div class="skills-grid">
                 <!-- 역량 1: Research Interests -->
                 <div class="skills-card glass-card">
                     <div class="card-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></div>
                     <h3>Research Interests</h3>
-                    <p class="card-sub">앞으로 깊이 있게 다루고 싶은 연구 주제</p>
+                    <p class="card-sub">앞으로 탐구하고 싶은 질문과 분야</p>
                     <ul class="skills-list">
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 계산신경과학(Computational Neuroscience)</li>
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 강화학습과 의사결정 모델링</li>
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 행동 및 신경 데이터 분석</li>
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 계산정신의학(Computational Psychiatry)</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 계산신경과학·뇌 네트워크 동역학</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 주의·각성과 학습·의사결정</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 신경신호 디코딩·적응형 신경조절(장기 관심)</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 중추신경계 약력학·약물 신경반응 모델링(장기 관심)</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> 계산정신의학(장기 관심)</li>
                     </ul>
                 </div>
 
@@ -293,24 +282,24 @@
                     <h3>Current Foundation</h3>
                     <p class="card-sub">프로젝트를 통해 직접 쌓아온 기술 기반</p>
                     <ul class="skills-list">
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Python, C++ 기반 데이터 분석 및 알고리즘 구현</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> MLP & CNN 기반 기계학습 모델 구현 및 실험 설계</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 정형·비정형 데이터 전처리와 분석</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 백엔드 개발, API 시스템, Git 기반 협업</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Python 기반 데이터 처리·시각화</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> MLP·CNN 구현과 학습·평가 실험</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> 데이터 병합·특징 구성·분류 모델 비교</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Rust·Go 모듈 구현 및 Git 활용 경험</li>
                     </ul>
                 </div>
 
                 <!-- 역량 3: Future Target -->
                 <div class="skills-card glass-card future-focus-card">
                     <div class="card-icon"><i class="fa-solid fa-microscope" aria-hidden="true"></i></div>
-                    <h3>Research & Future Focus</h3>
-                    <p class="card-sub">현재 기반을 확장해 나갈 연구 방향</p>
+                    <h3>Current Learning</h3>
+                    <p class="card-sub">현재 공부하며 익히고 있는 기초</p>
                     <ul class="skills-list">
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 강화학습과 확률적 모델링</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 행동 및 신경 데이터의 계산적 분석</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> EEG/fMRI 기반 신경 신호 전처리</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 인지적 개인차와 의사결정 과정 모델링</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 계산신경과학·계산정신의학 기반 개인별 개입 모델</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 신호처리와 신경 데이터 전처리의 기초</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 확률적 모델링과 강화학습의 기초</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 신경과학 논문 독해와 저널 토론</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> 계산 모델을 위한 수학·통계 기초</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Julia를 활용한 데이터 구조 탐색</li>
                     </ul>
                 </div>
             </div>
@@ -344,7 +333,7 @@
     </footer>
 
     <!-- 자바스크립트 파일들 -->
-    <script src="script.js?v=1.0.4"></script>
+    <script src="script.js?v=20261017-design-1"></script>
 </body>
 
 </html>

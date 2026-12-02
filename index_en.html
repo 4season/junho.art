@@ -3,41 +3,20 @@
 
 <head>
     <meta charset="UTF-8">
-    <!-- Browser language detection and automatic redirection (with session override to prevent loops) -->
+    <!-- Respect the language explicitly requested in the URL, including shared links. -->
     <script>
-        (function() {
-            if (sessionStorage.getItem('lang-redirect-checked')) {
-                // Already checked in session, respect manual entry on this page
-                localStorage.setItem('user-language', 'en');
-                return;
-            }
-            
-            const savedLang = localStorage.getItem('user-language');
-            const browserLang = navigator.language;
-            
-            // Set session check flag
-            sessionStorage.setItem('lang-redirect-checked', 'true');
-            
-            if (savedLang === 'ko') {
-                window.location.replace('index.html' + window.location.hash);
-            } else if (savedLang === 'en') {
-                // English version remains
-            } else if (browserLang && browserLang.toLowerCase().startsWith('ko')) {
-                localStorage.setItem('user-language', 'ko');
-                window.location.replace('index.html' + window.location.hash);
-            } else {
-                localStorage.setItem('user-language', 'en');
-            }
-        })();
+        try {
+            localStorage.setItem('user-language', document.documentElement.lang);
+        } catch (_) { /* The page also works when browser storage is unavailable. */ }
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Junho Heo | Undergraduate Researcher</title>
-    <meta name="description" content="Junho Heo | Computer Science undergraduate researcher at Baekseok University. Exploring the computational mechanisms of the brain and mind through Computational Neuroscience and Computational Psychiatry.">
+    <meta name="description" content="Junho Heo | Computer Engineering undergraduate researcher at Baekseok University. Learning the foundations of neural data analysis, with interests in computational neuroscience, brain network modeling, learning, and decision-making.">
 
     <!-- Open Graph (Link previews for KakaoTalk, Facebook, Discord, etc.) -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="junho.art — Undergraduate Researcher">
-    <meta property="og:description" content="Computational Neuroscience & Computational Psychiatry — Portfolio of Junho Heo">
+    <meta property="og:description" content="Junho Heo — Undergraduate research learning, interests, and software projects">
     <meta property="og:image" content="https://junho.art/img/og_preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -48,22 +27,31 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="junho.art — Undergraduate Researcher">
-    <meta name="twitter:description" content="Computational Neuroscience & Computational Psychiatry — Portfolio of Junho Heo">
+    <meta name="twitter:description" content="Junho Heo — Undergraduate research learning, interests, and software projects">
     <meta name="twitter:image" content="https://junho.art/img/og_preview.png">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261017-design-2">
 
     <!-- Icon Library -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <!-- Google Fonts: 'Gowun Dodum' & 'Inter' for English readability -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- English-only, self-hosted Merriweather family (SIL Open Font License). -->
+    <link rel="stylesheet" href="fonts/merriweather/fonts.css?v=20261017">
+    <link rel="preload" href="fonts/merriweather/Merriweather-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/merriweather/MerriweatherSans-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <style>
-        /* Apply cleaner sans-serif font stack for English version */
-        body {
-            font-family: 'Inter', 'Gowun Dodum', sans-serif;
+        html[lang="en"] {
+            --english-text-font: 'Merriweather', Georgia, serif;
+            --english-ui-font: 'Merriweather Sans', 'Helvetica Neue', Arial, sans-serif;
+        }
+        html[lang="en"] body {
+            font-family: var(--english-ui-font);
+        }
+        html[lang="en"] main h1,
+        html[lang="en"] main h2,
+        html[lang="en"] main h3,
+        html[lang="en"] main p:not(.card-sub):not(.section-desc) {
+            font-family: var(--english-text-font);
         }
     </style>
 
@@ -77,7 +65,7 @@
     <link rel="alternate" hreflang="en" href="https://junho.art/index_en.html">
 </head>
 
-<body>
+<body class="portfolio-page">
 
     <!-- Background Animation Blobs representing Neural Networks -->
     <div class="bg-blob-container">
@@ -87,7 +75,7 @@
     </div>
 
     <!-- Mobile/Tablet Navigation Drawer -->
-    <div class="nav-drawer" id="navDrawer">
+    <div class="nav-drawer" id="navDrawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" inert>
         <button class="close-btn" id="closeBtn" aria-label="Close navigation menu">&times;</button>
         <a href="#about">About</a>
         <a href="#journey">Journey</a>
@@ -95,7 +83,7 @@
         <a href="#projects">Projects</a>
         <a href="https://github.com/4season" target="_blank" rel="noopener noreferrer">GitHub</a>
         <div class="mobile-lang-toggle">
-            <a href="index.html" onclick="event.preventDefault(); localStorage.setItem('user-language', 'ko'); window.location.href='index.html' + window.location.hash;" class="lang-inactive">KO</a>
+            <a href="index.html" class="lang-inactive" data-language-link>KO</a>
             <span class="lang-sep">|</span>
             <span class="lang-active">EN</span>
         </div>
@@ -112,12 +100,12 @@
                 <a href="#projects">Projects</a>
                 <a href="https://github.com/4season" target="_blank" rel="noopener noreferrer" class="github-nav-link">GitHub <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
                 <span class="lang-toggle-container">
-                    <a href="index.html" onclick="event.preventDefault(); localStorage.setItem('user-language', 'ko'); window.location.href='index.html' + window.location.hash;" class="lang-inactive">KO</a>
+                    <a href="index.html" class="lang-inactive" data-language-link>KO</a>
                     <span class="lang-sep">|</span>
                     <span class="lang-active">EN</span>
                 </span>
             </nav>
-            <button class="menu-btn" id="menuBtn" aria-label="Open navigation menu">
+            <button class="menu-btn" id="menuBtn" aria-controls="navDrawer" aria-expanded="false" aria-label="Open navigation menu">
                 <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </button>
         </div>
@@ -135,14 +123,14 @@
                     <div class="profile-badge"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Undergraduate Researcher</div>
                 </div>
                 <h1>Hello, I'm Junho Heo, an aspiring researcher.</h1>
-                <p class="hero-lead">I am an <strong>undergraduate researcher</strong> majoring in Computer Science at Baekseok University, studying human learning and decision-making from the perspectives of Computational Neuroscience and Computational Psychiatry.</p>
+                <p class="hero-lead">I am an <strong>undergraduate researcher</strong> majoring in Computer Engineering at Baekseok University. I am learning the foundations of neural signal analysis and brain–computer interfaces (BCI), with interests in computational neuroscience, brain network dynamics, and human cognitive and arousal states.</p>
                 <p class="hero-motto">Finding structure in complex problems is an art.</p>
 
                 <div class="hero-quote glass-card">
                     <i class="fa-solid fa-quote-left quote-icon" aria-hidden="true"></i>
                     <p>ADHD and narcolepsy have sometimes made learning and daily life difficult, but they also became important starting points for my interest in differences in human <strong>attention, arousal, and learning</strong>.</p>
                     <p>I began with the observation that even the same person can process information and make judgments differently depending on their attentional and arousal state. From there, I became interested in <strong>individual differences in cognition and behavior</strong>.</p>
-                    <p>Currently, I am building a foundation in data preprocessing, machine learning model implementation, and behavioral and neural data analysis through computer science. In the long term, I hope to use computational models alongside behavioral and neural data to explain human learning, decision-making, and cognitive individual differences.</p>
+                    <p>Currently, I read and discuss neuroscience papers while studying the basics of signal processing and neural data preprocessing. Building on my data analysis and machine learning projects, I hope to connect computational models with behavioral and neural data to study learning, decision-making, within-person state changes, and individual differences. I treat personal experience as a starting point for questions, distinct from scientific evidence.</p>
                 </div>
             </div>
         </section>
@@ -150,7 +138,7 @@
         <!-- Journey Section (Timeline) -->
         <section id="journey" class="section reveal-on-scroll">
             <h2><i class="fa-solid fa-route" aria-hidden="true"></i> My Journey</h2>
-            <p class="section-desc">A timeline of how I am building research capabilities in Computational Neuroscience and Computational Psychiatry through a foundation in Computer Science.</p>
+            <p class="section-desc">A timeline of how I am building research capabilities in Computational Neuroscience and Computational Psychiatry through a foundation in Computer Engineering.</p>
 
             <div class="timeline">
                 <div class="timeline-line-bg"></div>
@@ -165,7 +153,7 @@
                             <span class="timeline-tag edu-tag">Education</span>
                         </div>
                         <h3>Enrolled at Baekseok University and Received National Scholarship</h3>
-                        <p>Began building core skills in programming, algorithms, and system design through foundational computer science coursework. In my first semester, I received the <strong>National Scholarship (Type II, Spring 2021)</strong>, which helped provide a stable starting point for my studies.</p>
+                        <p>Began building core skills in programming, algorithms, and system design through foundational computer science coursework. In my first semester, I received the <strong>National Type II Scholarship (admission-fee reduction support, Spring 2021)</strong>, which helped provide a stable starting point for my studies.</p>
                     </div>
                 </div>
 
@@ -190,8 +178,8 @@
                             <span class="timeline-date">Honor | Spring 24, Fall 25 & Spring 26</span>
                             <span class="timeline-tag honor-tag">Scholarship</span>
                         </div>
-                        <h3>Received Professor Recommendation Scholarship Three Times</h3>
-                        <p>Awarded the Professor Recommendation Scholarship three times (Spring 2024, Fall 2025, & Spring 2026) in recognition of my academic diligence and research potential. The recognition encouraged me to develop my research direction with greater focus.</p>
+                        <h3>Faculty Recommendation Scholarship (Three Semesters)</h3>
+                        <p>Received the Faculty Recommendation Scholarship across three semesters: Spring 2024, Fall 2025, and Spring 2026. The recognition encouraged me to develop my research direction with greater focus.</p>
                     </div>
                 </div>
 
@@ -217,7 +205,7 @@
                             <span class="timeline-tag proj-tag">Projects</span>
                         </div>
                         <h3>Project-based Development & AI Data Modeling</h3>
-                        <p>Following the DIP program, I focused on AI development and data modeling. I built the Magnolia chatbot, an MLP model predicting Seongnam City Bus Route 109 delays, and a CNN-based Drug-Drug Interaction (DDI) prediction model.</p>
+                        <p>I implemented modules for <strong>Magnolia</strong>, a notification-processing project, an MLP project for predicting arrival times for Seongnam Bus Route 109, and <strong>ConvDDI</strong>, which combines CNN pill-image classification with contraindication database lookup. In <strong>TrendXiv</strong>, I explored arXiv metadata features, classification models, and time-based evaluation.</p>
                     </div>
                 </div>
 
@@ -227,10 +215,10 @@
                     <div class="timeline-content glass-card">
                         <div class="timeline-header">
                             <span class="timeline-date">Research | Summer 2026 ~ Present</span>
-                            <span class="timeline-tag proj-tag">Researcher</span>
+                            <span class="timeline-tag proj-tag">Undergraduate Researcher</span>
                         </div>
                         <h3>Brain-AI Interface (BAI) lab Undergraduate Researcher</h3>
-                        <p>I joined the Brain-AI Interface (BAI) Lab as an undergraduate researcher, where I am setting up the initial research environment and learning preprocessing workflows and analysis pipelines for neural data. Through hands-on research experience, I am building a foundation that connects to <strong>Computational Neuroscience</strong> and <strong>Computational Psychiatry</strong>.</p>
+                        <p>At the Brain-AI Interface (BAI) Lab, I review papers in computational neuroscience and neural data analysis and participate in journal discussions. I am learning neural signal analysis, BCI, and foundational neural data preprocessing workflows, and contributing to early-stage research-question development and analysis-environment setup.</p>
                     </div>
                 </div>
 
@@ -250,7 +238,7 @@
                             <span class="timeline-tag edu-tag">Expected Grad</span>
                         </div>
                         <h3>Expected Graduation from Baekseok University</h3>
-                        <p>As I complete my Bachelor's degree in Computer Science, I plan to further strengthen my skills in data processing and machine learning model implementation.</p>
+                        <p>As I complete my Bachelor's degree in Computer Engineering, I plan to further strengthen my skills in data processing and machine learning model implementation.</p>
                     </div>
                 </div>
 
@@ -262,8 +250,8 @@
                             <span class="timeline-date">Future Roadmap | Graduate Studies</span>
                             <span class="timeline-tag future-tag">Research Plan</span>
                         </div>
-                        <h3>Computational Modeling of Neural Data and Cognitive Science</h3>
-                        <p>I aim to pursue graduate studies to study reinforcement learning, probabilistic modeling, and computational neuroscience in depth. My goal is to characterize cognitive and psychiatric individual differences based on behavioral and neural data (EEG/fMRI) and develop computational models that support personalized diagnosis and intervention.</p>
+                        <h3>Learning Computational Neuroscience and Brain Network Modeling</h3>
+                        <p>In graduate school, I hope to build a systematic foundation in computational neuroscience, probabilistic modeling, and reinforcement learning. I want to study how interactions across brain networks relate to learning and generalization, and how attention and arousal shape cognition and behavior. In the long term, I hope to explore neural state estimation, adaptive neuromodulation, and modeling neural responses to drugs acting on the central nervous system. Computational psychiatry is a field through which I hope to connect these questions.</p>
                     </div>
                 </div>
             </div>
@@ -272,19 +260,20 @@
         <!-- Learning & Skills Section -->
         <section id="skills" class="section reveal-on-scroll">
             <h2><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Learning & Skills</h2>
-            <p class="section-desc">The foundation I have built so far, and the research questions I am now developing toward Computational Neuroscience and Computational Psychiatry.</p>
+            <p class="section-desc">A distinction between techniques I have implemented, questions I hope to explore, and foundations I am currently learning.</p>
 
             <div class="skills-grid">
                 <!-- Skill Card 1: Research Interests -->
                 <div class="skills-card glass-card">
                     <div class="card-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></div>
                     <h3>Research Interests</h3>
-                    <p class="card-sub">Research areas I plan to study in depth</p>
+                    <p class="card-sub">Questions and fields I hope to explore</p>
                     <ul class="skills-list">
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Computational neuroscience</li>
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Reinforcement learning and decision-making</li>
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Behavioral and neural data analysis</li>
-                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Computational psychiatry</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Computational neuroscience and brain network dynamics</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Attention, arousal, learning, and decision-making</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Neural decoding and adaptive neuromodulation (long-term interests)</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> CNS pharmacodynamics and neural drug-response modeling (long-term interests)</li>
+                        <li><i class="fa-solid fa-circle-dot" aria-hidden="true"></i> Computational psychiatry (long-term interest)</li>
                     </ul>
                 </div>
 
@@ -294,24 +283,24 @@
                     <h3>Current Foundation</h3>
                     <p class="card-sub">Technical skills I have applied through projects</p>
                     <ul class="skills-list">
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Data analysis & algorithm implementation using Python and C++</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Machine learning model implementation & experimental design (MLP, CNN)</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Structured/unstructured data preprocessing and analysis</li>
-                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Backend development, API systems, and Git-based collaboration</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Data processing and visualization in Python</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> MLP/CNN implementation, training, and evaluation</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Data merging, feature construction, and classifier comparison</li>
+                        <li><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Project experience with Rust/Go modules and Git</li>
                     </ul>
                 </div>
 
                 <!-- Skill Card 3: Future Target -->
                 <div class="skills-card glass-card future-focus-card">
                     <div class="card-icon"><i class="fa-solid fa-microscope" aria-hidden="true"></i></div>
-                    <h3>Research & Future Focus</h3>
-                    <p class="card-sub">How I am expanding this foundation</p>
+                    <h3>Current Learning</h3>
+                    <p class="card-sub">Foundations I am currently studying</p>
                     <ul class="skills-list">
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Reinforcement learning and probabilistic modeling</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Computational analysis of behavioral and neural data</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> EEG/fMRI-based neural signal preprocessing</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Modeling individual differences in cognition and decision-making</li>
-                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Personalized intervention models grounded in Computational Neuroscience and Computational Psychiatry</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Signal processing and neural data preprocessing basics</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Foundations of probabilistic modeling and reinforcement learning</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Neuroscience paper reading and journal discussions</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Mathematical and statistical foundations for modeling</li>
+                        <li><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Exploring data structures with Julia</li>
                     </ul>
                 </div>
             </div>
@@ -345,7 +334,7 @@
     </footer>
 
     <!-- JavaScript Files -->
-    <script src="script.js?v=1.0.4"></script>
+    <script src="script.js?v=20261017-design-1"></script>
 </body>
 
 </html>
