@@ -71,14 +71,14 @@ const PROJECT_DESCRIPTIONS = isEnglish ? {
     'ConvDDI': 'A project combining CNN pill-image classification with ingredient mapping and rule-based contraindication database lookup.',
     'junho.art': 'A bilingual research portfolio built with HTML, CSS, and JavaScript, with GitHub project synchronization.',
     'TrendXiv': 'An exploratory arXiv metadata project using PCA, trend-level classifiers, and comparisons of random and time-based evaluation.',
-    'voice-mind': 'A capstone self-screening service that estimates depressive tendency from acoustic speech features with L1 logistic regression (Bronze Prize, Smart IT Creative Work Competition).'
+    'voice-mind': 'A web-based mental-health self-check, usable on any PC, tablet, or phone without installation, that shows depressive tendency from features of the voice (Bronze Prize, Smart IT Creative Work Competition).'
 } : {
     'Magnolia': '(일시중단) Rust·Go 복호화 모듈을 구현한 알림 데이터 처리 프로젝트입니다. 카카오톡 연동을 목표로 합니다.',
     'sobdm-project': '버스·교통·날씨 데이터와 주기적 시간 특징을 결합한 MLP 기반 버스 도착 시각 예측 프로젝트입니다.',
     'ConvDDI': 'CNN 약품 이미지 분류, 성분명 매핑, 규칙 기반 병용금기 DB 조회를 연결한 프로젝트입니다.',
     'junho.art': 'HTML·CSS·JavaScript로 만든 국·영문 연구 포트폴리오입니다. GitHub 프로젝트 동기화를 지원합니다.',
     'TrendXiv': 'arXiv 메타데이터에 PCA와 트렌드 수준 분류 모델을 적용하고 무작위 분할과 시간 기반 평가를 비교한 탐색 프로젝트입니다.',
-    'voice-mind': '음성의 음향 특징으로 L1 로지스틱 회귀를 이용해 우울 경향을 추정하는 캡스톤 자가점검 서비스입니다 (Smart IT 창작물 경진대회 동상).'
+    'voice-mind': '설치 없이 PC·태블릿·스마트폰 어디서든 웹으로 접속해, 목소리의 특징으로 우울 경향을 확인해 보는 마음 건강 자가점검 서비스입니다 (Smart IT 창작물 경진대회 동상).'
 };
 
 // 기본 프로젝트 목록 (JSON 생성 전 또는 연동 실패 시 Fallback으로 표시할 고정 정보)
